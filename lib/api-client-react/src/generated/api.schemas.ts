@@ -71,7 +71,9 @@ export interface ItineraryActivity {
   details: string;
   travelTime: string;
   transportation: string;
+  transportationCost: string;
   proTip: string;
+  reminders: string[];
 }
 
 export interface DailyCostBreakdown {
@@ -90,9 +92,23 @@ export interface ItineraryDay {
   costBreakdown: DailyCostBreakdown;
 }
 
+export interface DepartureTravel {
+  fromCity: string;
+  toCity: string;
+  mode: string;
+  departureTime: string;
+  arrivalTime: string;
+  duration: string;
+  estimatedCost: string;
+  transitDetails: string;
+  bookingTips: string[];
+  arrivalPlan: string;
+}
+
 export interface TravelPlan {
   title: string;
   overview: string;
+  departureTravel: DepartureTravel;
   accommodationOptions: AccommodationOption[];
   days: ItineraryDay[];
   localExpertise: string[];

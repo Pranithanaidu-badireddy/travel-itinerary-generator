@@ -46,6 +46,18 @@ export const GenerateTravelItineraryBody = zod.object({
 export const GenerateTravelItineraryResponse = zod.object({
   title: zod.string(),
   overview: zod.string(),
+  departureTravel: zod.object({
+    fromCity: zod.string(),
+    toCity: zod.string(),
+    mode: zod.string(),
+    departureTime: zod.string(),
+    arrivalTime: zod.string(),
+    duration: zod.string(),
+    estimatedCost: zod.string(),
+    transitDetails: zod.string(),
+    bookingTips: zod.array(zod.string()),
+    arrivalPlan: zod.string(),
+  }),
   accommodationOptions: zod.array(
     zod.object({
       name: zod.string(),
@@ -65,7 +77,9 @@ export const GenerateTravelItineraryResponse = zod.object({
           details: zod.string(),
           travelTime: zod.string(),
           transportation: zod.string(),
+          transportationCost: zod.string(),
           proTip: zod.string(),
+          reminders: zod.array(zod.string()),
         }),
       ),
       dining: zod.array(

@@ -13,5 +13,7 @@ export interface ItineraryActivity {
   details: string;
   travelTime: string;
   transportation: string;
+  transportationCost: string;
   proTip: string;
+  reminders: string[];
 }

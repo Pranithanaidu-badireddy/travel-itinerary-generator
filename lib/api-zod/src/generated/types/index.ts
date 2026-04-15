@@ -8,6 +8,7 @@
 
 export * from "./accommodationOption";
 export * from "./dailyCostBreakdown";
+export * from "./departureTravel";
 export * from "./diningRecommendation";
 export * from "./errorResponse";
 export * from "./generateItineraryRequest";

@@ -6,11 +6,13 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { AccommodationOption } from "./accommodationOption";
+import type { DepartureTravel } from "./departureTravel";
 import type { ItineraryDay } from "./itineraryDay";
 
 export interface TravelPlan {
   title: string;
   overview: string;
+  departureTravel: DepartureTravel;
   accommodationOptions: AccommodationOption[];
   days: ItineraryDay[];
   localExpertise: string[];

@@ -38,9 +38,15 @@ router.post("/itinerary/generate", async (req, res): Promise<void> => {
       : "No required attractions; choose the best fit for the destination.";
 
   const prompt = `
-You are an expert travel planner and itinerary generator.
+You are an expert Indian travel planner and personal travel concierge.
 
 Create a complete, structured travel plan as valid JSON only. Do not include markdown, comments, or extra text.
+
+CRITICAL RULES:
+1. ALL costs MUST be in Indian Rupees (₹). Use ₹ symbol. Example: "₹3,500", "₹12,000-15,000", "₹800/person"
+2. The itinerary MUST start from the departure location, including the journey to the destination (flight, train, cab details from ${trip.fromLocation})
+3. For every activity, include specific local transportation options (cab, auto, metro, bus, rental bike etc.) with approximate costs in ₹
+4. For every activity, provide 2-3 smart reminders that act like a real travel assistant guiding the traveler
 
 Trip details:
 - From location: ${trip.fromLocation}
@@ -53,27 +59,37 @@ Trip details:
 - Dietary preferences: ${trip.dietaryPreferences || "None specified"}
 
 Requirements:
-- Build a logical day-by-day plan with Morning, Afternoon, Evening, and Night entries for each day.
-- Minimize backtracking and mention approximate travel times between locations.
-- Recommend specific cafes/restaurants for local flavors and respect dietary preferences when provided.
-- Suggest 2-3 accommodation options suited to the budget and travel type.
-- Include leisure such as nightlife, beaches, viewpoints, markets, or hidden gems when relevant.
-- Include best transportation methods, including apps, train/metro names, walking, taxis, or rideshare where appropriate.
-- Include daily cost breakdowns for food, transport, entry fees, and total.
-- Include local culture, safety, crowd-avoidance, and timing pro tips.
-- Conclude with a total estimated cost summary and clearly state whether it fits the user's budget.
-- Costs are approximate and should use the currency from the budget when possible.
+- Build a logical day-by-day plan starting from DAY 1 at the destination (departure travel captured in departureTravel section)
+- Each activity must include the transportation mode, approximate travel time, AND cost in ₹
+- Minimize backtracking; route activities geographically
+- Recommend specific local restaurants with INR pricing
+- Suggest 2-3 accommodation options with per-night cost in ₹
+- Daily cost breakdowns must show ₹ amounts for food, transport, entry fees, and total
+- Total estimated cost in ₹
+- Smart reminders should include: when to leave (timing), what to carry, best time to visit, traffic warnings, booking requirements
 
 Return exactly this JSON shape:
 {
   "title": "string",
   "overview": "string",
+  "departureTravel": {
+    "fromCity": "${trip.fromLocation}",
+    "toCity": "${trip.destination}",
+    "mode": "string (e.g. Direct Flight / Train + Cab / connecting flight etc.)",
+    "departureTime": "string (e.g. 06:00 AM)",
+    "arrivalTime": "string (e.g. 10:30 AM)",
+    "duration": "string (e.g. 4h 30min)",
+    "estimatedCost": "string in ₹ (e.g. ₹8,500-12,000 per person)",
+    "transitDetails": "string - detailed step-by-step travel instructions from origin to destination",
+    "bookingTips": ["string", "string"],
+    "arrivalPlan": "string - what to do immediately on arrival (transport from airport/station, sim card, currency, hotel check-in etc.)"
+  },
   "accommodationOptions": [
     {
       "name": "string",
       "area": "string",
       "why": "string",
-      "estimatedNightlyCost": "string"
+      "estimatedNightlyCost": "string in ₹"
     }
   ],
   "days": [
@@ -84,56 +100,38 @@ Return exactly this JSON shape:
         {
           "timeOfDay": "Morning",
           "title": "string",
-          "details": "string",
-          "travelTime": "string",
-          "transportation": "string",
-          "proTip": "string"
-        },
-        {
-          "timeOfDay": "Afternoon",
-          "title": "string",
-          "details": "string",
-          "travelTime": "string",
-          "transportation": "string",
-          "proTip": "string"
-        },
-        {
-          "timeOfDay": "Evening",
-          "title": "string",
-          "details": "string",
-          "travelTime": "string",
-          "transportation": "string",
-          "proTip": "string"
-        },
-        {
-          "timeOfDay": "Night",
-          "title": "string",
-          "details": "string",
-          "travelTime": "string",
-          "transportation": "string",
-          "proTip": "string"
+          "details": "string - rich description of the activity",
+          "travelTime": "string - approx time to reach from previous location",
+          "transportation": "string - specific local transport mode (e.g. Grab cab, Blue Bird Taxi, Kuta-Seminyak shuttle bus)",
+          "transportationCost": "string in ₹ (e.g. ₹150-200 by auto, ₹350-500 by Ola cab)",
+          "proTip": "string - a useful insider tip",
+          "reminders": [
+            "Leave by [time] to avoid [traffic/crowds]",
+            "Carry [items like tickets, sunscreen, water, ID, cash]",
+            "Best time to arrive is [time] for [reason like fewer crowds, better light, cooler temperature]"
+          ]
         }
       ],
       "dining": [
         {
           "name": "string",
-          "meal": "string",
-          "localFlavor": "string",
-          "estimatedCost": "string"
+          "meal": "string (Breakfast/Lunch/Dinner/Snack)",
+          "localFlavor": "string - description of local specialties",
+          "estimatedCost": "string in ₹ per person"
         }
       ],
       "leisure": ["string"],
       "costBreakdown": {
-        "food": "string",
-        "transport": "string",
-        "entryFees": "string",
-        "total": "string"
+        "food": "string in ₹ (e.g. ₹800-1,200)",
+        "transport": "string in ₹ (e.g. ₹400-600)",
+        "entryFees": "string in ₹ (e.g. ₹500-800)",
+        "total": "string in ₹ (e.g. ₹1,700-2,600)"
       }
     }
   ],
-  "localExpertise": ["string"],
-  "totalEstimatedCost": "string",
-  "budgetFit": "string"
+  "localExpertise": ["string - local tips, safety advice, cultural etiquette, crowd avoidance, best season info"],
+  "totalEstimatedCost": "string in ₹ for the entire trip including flights/transport",
+  "budgetFit": "string - clearly state whether the total fits the user's budget of ${trip.budget}"
 }
 `;
 
@@ -146,7 +144,7 @@ Return exactly this JSON shape:
         {
           role: "system",
           content:
-            "You create practical, locally informed travel itineraries. Always respond with valid JSON matching the requested schema.",
+            "You are a professional Indian travel planner. Always use Indian Rupees (₹) for all costs. Always respond with valid JSON matching the requested schema exactly. Include detailed transportation costs, smart reminders, and complete departure travel details.",
         },
         {
           role: "user",

@@ -16,10 +16,9 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Loader2, Sparkles, MapPin, Calendar, Wallet } from "lucide-react";
+import { Loader2, Sparkles, MapPin, Calendar, IndianRupee } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const ATTRACTION_OPTIONS = [
@@ -33,11 +32,18 @@ const ATTRACTION_OPTIONS = [
   "Adventure Sports"
 ];
 
+const BUDGET_OPTIONS = [
+  { value: "Budget (under ₹3,000/day per person)", label: "Budget — under ₹3,000/day" },
+  { value: "Moderate (₹3,000–8,000/day per person)", label: "Moderate — ₹3,000–8,000/day" },
+  { value: "Premium (₹8,000–20,000/day per person)", label: "Premium — ₹8,000–20,000/day" },
+  { value: "Luxury (above ₹20,000/day per person)", label: "Luxury — above ₹20,000/day" },
+];
+
 const formSchema = z.object({
   fromLocation: z.string().min(2, "Please enter your departure city"),
   destination: z.string().min(2, "Please enter your destination"),
   numberOfDays: z.coerce.number().min(1).max(21),
-  budget: z.string().min(1, "Please specify a budget"),
+  budget: z.string().min(1, "Please select a budget"),
   travelType: z.enum([
     GenerateItineraryRequestTravelType.Luxury,
     GenerateItineraryRequestTravelType.Budget,
@@ -63,7 +69,7 @@ export default function TripForm({ onSuccess }: { onSuccess: (data: any) => void
       fromLocation: "",
       destination: "",
       numberOfDays: 5,
-      budget: "$$$",
+      budget: "Moderate (₹3,000–8,000/day per person)",
       travelType: GenerateItineraryRequestTravelType.Couple,
       preferredAttractions: [],
       vibe: "",
@@ -78,7 +84,7 @@ export default function TripForm({ onSuccess }: { onSuccess: (data: any) => void
         onSuccess: (data) => {
           onSuccess(data);
         },
-        onError: (error) => {
+        onError: () => {
           toast({
             title: "Something went wrong",
             description: "We couldn't generate your itinerary. Please try again.",
@@ -103,8 +109,9 @@ export default function TripForm({ onSuccess }: { onSuccess: (data: any) => void
                   Departing From
                 </FormLabel>
                 <FormControl>
-                  <Input placeholder="e.g. New York, NY" className="bg-white/50 focus:bg-white transition-colors" {...field} />
+                  <Input placeholder="e.g. Visakhapatnam, Hyderabad" className="bg-white/50 focus:bg-white transition-colors" {...field} data-testid="input-from-location" />
                 </FormControl>
+                <FormDescription className="text-xs">Your starting city or airport</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -120,8 +127,9 @@ export default function TripForm({ onSuccess }: { onSuccess: (data: any) => void
                   Destination
                 </FormLabel>
                 <FormControl>
-                  <Input placeholder="e.g. Kyoto, Japan" className="bg-white/50 focus:bg-white transition-colors" {...field} />
+                  <Input placeholder="e.g. Bali, Manali, Paris" className="bg-white/50 focus:bg-white transition-colors" {...field} data-testid="input-destination" />
                 </FormControl>
+                <FormDescription className="text-xs">Where do you want to go?</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -137,8 +145,9 @@ export default function TripForm({ onSuccess }: { onSuccess: (data: any) => void
                   Duration (Days)
                 </FormLabel>
                 <FormControl>
-                  <Input type="number" min={1} max={21} className="bg-white/50 focus:bg-white transition-colors" {...field} />
+                  <Input type="number" min={1} max={21} className="bg-white/50 focus:bg-white transition-colors" {...field} data-testid="input-number-of-days" />
                 </FormControl>
+                <FormDescription className="text-xs">How many days at the destination?</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -150,22 +159,22 @@ export default function TripForm({ onSuccess }: { onSuccess: (data: any) => void
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="text-primary font-medium flex items-center gap-2">
-                  <Wallet className="w-4 h-4 text-secondary" />
-                  Budget Level
+                  <IndianRupee className="w-4 h-4 text-secondary" />
+                  Budget (in INR)
                 </FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <Select onValueChange={field.onChange} value={field.value}>
                   <FormControl>
-                    <SelectTrigger className="bg-white/50 focus:bg-white transition-colors">
-                      <SelectValue placeholder="Select budget" />
+                    <SelectTrigger className="bg-white/50 focus:bg-white transition-colors" data-testid="select-budget">
+                      <SelectValue placeholder="Select your budget range" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="$">$ (Value)</SelectItem>
-                    <SelectItem value="$$">$$ (Moderate)</SelectItem>
-                    <SelectItem value="$$$">$$$ (Premium)</SelectItem>
-                    <SelectItem value="$$$$">$$$$ (Luxury)</SelectItem>
+                    {BUDGET_OPTIONS.map((opt) => (
+                      <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
+                <FormDescription className="text-xs">Daily spend per person (all costs shown in ₹)</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -188,6 +197,7 @@ export default function TripForm({ onSuccess }: { onSuccess: (data: any) => void
                           checked={field.value === type}
                           onCheckedChange={() => field.onChange(type)}
                           className="data-[state=checked]:bg-secondary data-[state=checked]:text-secondary-foreground"
+                          data-testid={`checkbox-travel-type-${type.toLowerCase()}`}
                         />
                         <label 
                           htmlFor={`type-${type}`}
@@ -269,7 +279,8 @@ export default function TripForm({ onSuccess }: { onSuccess: (data: any) => void
                     placeholder="e.g. Relaxed, fast-paced, romantic" 
                     className="bg-white/50 focus:bg-white transition-colors" 
                     {...field} 
-                    value={field.value || ""} 
+                    value={field.value || ""}
+                    data-testid="input-vibe"
                   />
                 </FormControl>
                 <FormDescription className="text-xs">How do you want the trip to feel?</FormDescription>
@@ -289,7 +300,8 @@ export default function TripForm({ onSuccess }: { onSuccess: (data: any) => void
                     placeholder="e.g. Vegetarian, no seafood" 
                     className="bg-white/50 focus:bg-white transition-colors" 
                     {...field} 
-                    value={field.value || ""} 
+                    value={field.value || ""}
+                    data-testid="input-dietary"
                   />
                 </FormControl>
                 <FormDescription className="text-xs">Any restrictions we should know about?</FormDescription>
@@ -305,6 +317,7 @@ export default function TripForm({ onSuccess }: { onSuccess: (data: any) => void
             size="lg" 
             disabled={generateItinerary.isPending}
             className="w-full md:w-auto bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-lg px-8 h-14 rounded-full shadow-lg hover:shadow-xl transition-all"
+            data-testid="button-generate"
           >
             {generateItinerary.isPending ? (
               <>

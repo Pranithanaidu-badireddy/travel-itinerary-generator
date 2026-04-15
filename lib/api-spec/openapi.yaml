@@ -148,15 +148,23 @@ components:
           type: string
         transportation:
           type: string
+        transportationCost:
+          type: string
         proTip:
           type: string
+        reminders:
+          type: array
+          items:
+            type: string
       required:
         - timeOfDay
         - title
         - details
         - travelTime
         - transportation
+        - transportationCost
         - proTip
+        - reminders
     DailyCostBreakdown:
       type: object
       properties:
@@ -201,6 +209,42 @@ components:
         - dining
         - leisure
         - costBreakdown
+    DepartureTravel:
+      type: object
+      properties:
+        fromCity:
+          type: string
+        toCity:
+          type: string
+        mode:
+          type: string
+        departureTime:
+          type: string
+        arrivalTime:
+          type: string
+        duration:
+          type: string
+        estimatedCost:
+          type: string
+        transitDetails:
+          type: string
+        bookingTips:
+          type: array
+          items:
+            type: string
+        arrivalPlan:
+          type: string
+      required:
+        - fromCity
+        - toCity
+        - mode
+        - departureTime
+        - arrivalTime
+        - duration
+        - estimatedCost
+        - transitDetails
+        - bookingTips
+        - arrivalPlan
     TravelPlan:
       type: object
       properties:
@@ -208,6 +252,8 @@ components:
           type: string
         overview:
           type: string
+        departureTravel:
+          $ref: "#/components/schemas/DepartureTravel"
         accommodationOptions:
           type: array
           items:
@@ -227,6 +273,7 @@ components:
       required:
         - title
         - overview
+        - departureTravel
         - accommodationOptions
         - days
         - localExpertise
