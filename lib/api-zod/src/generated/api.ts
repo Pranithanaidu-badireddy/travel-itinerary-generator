@@ -14,3 +14,78 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Creates a day-by-day travel plan from trip preferences, budget, and travel style.
+ * @summary Generate a structured travel itinerary
+ */
+
+export const generateTravelItineraryBodyNumberOfDaysMax = 21;
+
+export const GenerateTravelItineraryBody = zod.object({
+  fromLocation: zod.string().min(1),
+  destination: zod.string().min(1),
+  numberOfDays: zod
+    .number()
+    .min(1)
+    .max(generateTravelItineraryBodyNumberOfDaysMax),
+  budget: zod.string().min(1),
+  preferredAttractions: zod.array(zod.string()),
+  travelType: zod.enum([
+    "Luxury",
+    "Budget",
+    "Adventure",
+    "Family",
+    "Solo",
+    "Couple",
+  ]),
+  vibe: zod.string().nullable(),
+  dietaryPreferences: zod.string().nullable(),
+});
+
+export const GenerateTravelItineraryResponse = zod.object({
+  title: zod.string(),
+  overview: zod.string(),
+  accommodationOptions: zod.array(
+    zod.object({
+      name: zod.string(),
+      area: zod.string(),
+      why: zod.string(),
+      estimatedNightlyCost: zod.string(),
+    }),
+  ),
+  days: zod.array(
+    zod.object({
+      day: zod.number(),
+      theme: zod.string(),
+      activities: zod.array(
+        zod.object({
+          timeOfDay: zod.enum(["Morning", "Afternoon", "Evening", "Night"]),
+          title: zod.string(),
+          details: zod.string(),
+          travelTime: zod.string(),
+          transportation: zod.string(),
+          proTip: zod.string(),
+        }),
+      ),
+      dining: zod.array(
+        zod.object({
+          name: zod.string(),
+          meal: zod.string(),
+          localFlavor: zod.string(),
+          estimatedCost: zod.string(),
+        }),
+      ),
+      leisure: zod.array(zod.string()),
+      costBreakdown: zod.object({
+        food: zod.string(),
+        transport: zod.string(),
+        entryFees: zod.string(),
+        total: zod.string(),
+      }),
+    }),
+  ),
+  localExpertise: zod.array(zod.string()),
+  totalEstimatedCost: zod.string(),
+  budgetFit: zod.string(),
+});

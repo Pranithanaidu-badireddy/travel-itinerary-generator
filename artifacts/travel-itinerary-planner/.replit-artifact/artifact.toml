@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Travel Itinerary Planner"
+version = "1.0.0"
+id = "artifacts/travel-itinerary-planner"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23039
+
+[services.development]
+run = "pnpm --filter @workspace/travel-itinerary-planner run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/travel-itinerary-planner", "run", "build" ]
+publicDir = "artifacts/travel-itinerary-planner/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23039"
+BASE_PATH = "/"

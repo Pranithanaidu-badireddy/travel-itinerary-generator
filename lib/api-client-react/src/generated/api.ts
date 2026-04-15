@@ -5,18 +5,26 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  ErrorResponse,
+  GenerateItineraryRequest,
+  HealthStatus,
+  TravelPlan,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -99,3 +107,91 @@ export function useHealthCheck<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * Creates a day-by-day travel plan from trip preferences, budget, and travel style.
+ * @summary Generate a structured travel itinerary
+ */
+export const getGenerateTravelItineraryUrl = () => {
+  return `/api/itinerary/generate`;
+};
+
+export const generateTravelItinerary = async (
+  generateItineraryRequest: GenerateItineraryRequest,
+  options?: RequestInit,
+): Promise<TravelPlan> => {
+  return customFetch<TravelPlan>(getGenerateTravelItineraryUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(generateItineraryRequest),
+  });
+};
+
+export const getGenerateTravelItineraryMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateTravelItinerary>>,
+    TError,
+    { data: BodyType<GenerateItineraryRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof generateTravelItinerary>>,
+  TError,
+  { data: BodyType<GenerateItineraryRequest> },
+  TContext
+> => {
+  const mutationKey = ["generateTravelItinerary"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof generateTravelItinerary>>,
+    { data: BodyType<GenerateItineraryRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return generateTravelItinerary(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type GenerateTravelItineraryMutationResult = NonNullable<
+  Awaited<ReturnType<typeof generateTravelItinerary>>
+>;
+export type GenerateTravelItineraryMutationBody =
+  BodyType<GenerateItineraryRequest>;
+export type GenerateTravelItineraryMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Generate a structured travel itinerary
+ */
+export const useGenerateTravelItinerary = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateTravelItinerary>>,
+    TError,
+    { data: BodyType<GenerateItineraryRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof generateTravelItinerary>>,
+  TError,
+  { data: BodyType<GenerateItineraryRequest> },
+  TContext
+> => {
+  return useMutation(getGenerateTravelItineraryMutationOptions(options));
+};

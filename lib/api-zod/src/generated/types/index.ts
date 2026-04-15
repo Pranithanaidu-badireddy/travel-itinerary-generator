@@ -6,4 +6,14 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./accommodationOption";
+export * from "./dailyCostBreakdown";
+export * from "./diningRecommendation";
+export * from "./errorResponse";
+export * from "./generateItineraryRequest";
+export * from "./generateItineraryRequestTravelType";
 export * from "./healthStatus";
+export * from "./itineraryActivity";
+export * from "./itineraryActivityTimeOfDay";
+export * from "./itineraryDay";
+export * from "./travelPlan";

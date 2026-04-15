@@ -8,3 +8,98 @@
 export interface HealthStatus {
   status: string;
 }
+
+export type GenerateItineraryRequestTravelType =
+  (typeof GenerateItineraryRequestTravelType)[keyof typeof GenerateItineraryRequestTravelType];
+
+export const GenerateItineraryRequestTravelType = {
+  Luxury: "Luxury",
+  Budget: "Budget",
+  Adventure: "Adventure",
+  Family: "Family",
+  Solo: "Solo",
+  Couple: "Couple",
+} as const;
+
+export interface GenerateItineraryRequest {
+  /** @minLength 1 */
+  fromLocation: string;
+  /** @minLength 1 */
+  destination: string;
+  /**
+   * @minimum 1
+   * @maximum 21
+   */
+  numberOfDays: number;
+  /** @minLength 1 */
+  budget: string;
+  preferredAttractions: string[];
+  travelType: GenerateItineraryRequestTravelType;
+  /** @nullable */
+  vibe: string | null;
+  /** @nullable */
+  dietaryPreferences: string | null;
+}
+
+export interface AccommodationOption {
+  name: string;
+  area: string;
+  why: string;
+  estimatedNightlyCost: string;
+}
+
+export interface DiningRecommendation {
+  name: string;
+  meal: string;
+  localFlavor: string;
+  estimatedCost: string;
+}
+
+export type ItineraryActivityTimeOfDay =
+  (typeof ItineraryActivityTimeOfDay)[keyof typeof ItineraryActivityTimeOfDay];
+
+export const ItineraryActivityTimeOfDay = {
+  Morning: "Morning",
+  Afternoon: "Afternoon",
+  Evening: "Evening",
+  Night: "Night",
+} as const;
+
+export interface ItineraryActivity {
+  timeOfDay: ItineraryActivityTimeOfDay;
+  title: string;
+  details: string;
+  travelTime: string;
+  transportation: string;
+  proTip: string;
+}
+
+export interface DailyCostBreakdown {
+  food: string;
+  transport: string;
+  entryFees: string;
+  total: string;
+}
+
+export interface ItineraryDay {
+  day: number;
+  theme: string;
+  activities: ItineraryActivity[];
+  dining: DiningRecommendation[];
+  leisure: string[];
+  costBreakdown: DailyCostBreakdown;
+}
+
+export interface TravelPlan {
+  title: string;
+  overview: string;
+  accommodationOptions: AccommodationOption[];
+  days: ItineraryDay[];
+  localExpertise: string[];
+  totalEstimatedCost: string;
+  budgetFit: string;
+}
+
+export interface ErrorResponse {
+  error: string;
+}

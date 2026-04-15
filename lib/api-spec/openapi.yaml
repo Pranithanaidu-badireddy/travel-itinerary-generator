@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: itinerary
+    description: Travel itinerary generation
 paths:
   /healthz:
     get:
@@ -24,6 +26,37 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /itinerary/generate:
+    post:
+      operationId: generateTravelItinerary
+      tags: [itinerary]
+      summary: Generate a structured travel itinerary
+      description: Creates a day-by-day travel plan from trip preferences, budget, and travel style.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateItineraryRequest"
+      responses:
+        "200":
+          description: Generated travel itinerary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TravelPlan"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Failed to generate itinerary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +66,176 @@ components:
           type: string
       required:
         - status
-
+    GenerateItineraryRequest:
+      type: object
+      properties:
+        fromLocation:
+          type: string
+          minLength: 1
+        destination:
+          type: string
+          minLength: 1
+        numberOfDays:
+          type: integer
+          minimum: 1
+          maximum: 21
+        budget:
+          type: string
+          minLength: 1
+        preferredAttractions:
+          type: array
+          items:
+            type: string
+        travelType:
+          type: string
+          enum: [Luxury, Budget, Adventure, Family, Solo, Couple]
+        vibe:
+          type: ["string", "null"]
+        dietaryPreferences:
+          type: ["string", "null"]
+      required:
+        - fromLocation
+        - destination
+        - numberOfDays
+        - budget
+        - preferredAttractions
+        - travelType
+        - vibe
+        - dietaryPreferences
+    AccommodationOption:
+      type: object
+      properties:
+        name:
+          type: string
+        area:
+          type: string
+        why:
+          type: string
+        estimatedNightlyCost:
+          type: string
+      required:
+        - name
+        - area
+        - why
+        - estimatedNightlyCost
+    DiningRecommendation:
+      type: object
+      properties:
+        name:
+          type: string
+        meal:
+          type: string
+        localFlavor:
+          type: string
+        estimatedCost:
+          type: string
+      required:
+        - name
+        - meal
+        - localFlavor
+        - estimatedCost
+    ItineraryActivity:
+      type: object
+      properties:
+        timeOfDay:
+          type: string
+          enum: [Morning, Afternoon, Evening, Night]
+        title:
+          type: string
+        details:
+          type: string
+        travelTime:
+          type: string
+        transportation:
+          type: string
+        proTip:
+          type: string
+      required:
+        - timeOfDay
+        - title
+        - details
+        - travelTime
+        - transportation
+        - proTip
+    DailyCostBreakdown:
+      type: object
+      properties:
+        food:
+          type: string
+        transport:
+          type: string
+        entryFees:
+          type: string
+        total:
+          type: string
+      required:
+        - food
+        - transport
+        - entryFees
+        - total
+    ItineraryDay:
+      type: object
+      properties:
+        day:
+          type: integer
+        theme:
+          type: string
+        activities:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItineraryActivity"
+        dining:
+          type: array
+          items:
+            $ref: "#/components/schemas/DiningRecommendation"
+        leisure:
+          type: array
+          items:
+            type: string
+        costBreakdown:
+          $ref: "#/components/schemas/DailyCostBreakdown"
+      required:
+        - day
+        - theme
+        - activities
+        - dining
+        - leisure
+        - costBreakdown
+    TravelPlan:
+      type: object
+      properties:
+        title:
+          type: string
+        overview:
+          type: string
+        accommodationOptions:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccommodationOption"
+        days:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItineraryDay"
+        localExpertise:
+          type: array
+          items:
+            type: string
+        totalEstimatedCost:
+          type: string
+        budgetFit:
+          type: string
+      required:
+        - title
+        - overview
+        - accommodationOptions
+        - days
+        - localExpertise
+        - totalEstimatedCost
+        - budgetFit
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
